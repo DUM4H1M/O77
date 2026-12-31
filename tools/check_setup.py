@@ -61,8 +61,11 @@ def check(profile, resources, installed):
             if dependency not in load:
                 errors.append(f"{profile}: {name} needs {dependency}, which is not listed")
 
+    # A resource that starts by itself also starts what it depends on.
+    manual = {n for n in load if re.search(r"^\s*auto_start\s+false", resources.get(n, ""), re.M)}
+    pulled_in = {d for n in load if n not in manual for d in dependencies(resources.get(n, ""))}
     for name in load:
-        if re.search(r"^\s*auto_start\s+false", resources.get(name, ""), re.M) and f"ensure {name}" not in commands:
+        if name in manual - pulled_in and f"ensure {name}" not in commands:
             errors.append(f'{profile}: {name} does not start by itself; add "ensure {name}" to startup')
 
     for command in commands:

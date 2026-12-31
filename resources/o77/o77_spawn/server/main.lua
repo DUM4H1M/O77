@@ -49,6 +49,7 @@ local function join(playerId)
     if (notes[playerId] or ""):sub(1, #Config.placedNote) == Config.placedNote then
         joins[playerId] = "done"
         log("player %d is back at their saved position", playerId)
+        CreatorPlayerPlaced(playerId)
         return
     end
 
@@ -60,6 +61,7 @@ local function join(playerId)
         if ok then
             joins[playerId] = "done"
             log("player %d placed at the spawn point", playerId)
+            CreatorPlayerPlaced(playerId)
         elseif (reason == "player_not_found" or reason == "transition_in_progress")
             and waited < Config.joinTimeoutMs then
             waited = waited + Config.joinRetryMs

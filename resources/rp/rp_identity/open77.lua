@@ -1,5 +1,5 @@
 resource "rp_identity"
-version "1.0.0-o77.1"
+version "1.0.1"
 auto_start true
 
 -- open77_contextmenu    the ALT+click "Show ID" action on another player

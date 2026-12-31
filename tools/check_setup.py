@@ -1,7 +1,7 @@
 """Checks the server setup before a start: python tools/check_setup.py
 
 Reports resources that are listed but not on disk, dependencies that are not listed, duplicate
-resource names, ledger settings that are too long, and leftover CHANGE-ME values. Needs only
+resource names, versions that are not three plain numbers, ledger settings that are too long, and leftover CHANGE-ME values. Needs only
 Python 3.8+. Exits 1 when something would stop the server from working.
 """
 import json
@@ -31,6 +31,9 @@ def find_resources():
             if name in found:
                 errors.append(f"{name} is in resources/ twice; the server refuses both copies")
             found[name] = text
+            version = re.search(r"""^\s*version\s+["']([^"']*)["']""", text, re.M)
+            if version and not re.fullmatch(r"\d+\.\d+\.\d+", version.group(1)):
+                errors.append(f'{name} has version "{version.group(1)}"; use three plain numbers, such as 1.0.1')
     return found
 
 

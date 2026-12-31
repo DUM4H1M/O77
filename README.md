@@ -98,6 +98,8 @@ Staff: `/rpadmin`, `/setjob`, `/givemoney`, `/giveitem`, `/config`, `/logs`, `/w
 ## Adding to it
 
 - Our own resources go in `resources/o77/`. The copied ones are described in [UPSTREAM.md](UPSTREAM.md).
+- Give every resource a version of three plain numbers, such as `1.0.1`. No platform or pack resource
+  uses anything else, and `1.0.0-o77.1` is the likely reason the game once refused the whole server.
 - Add every new resource to `load` in **both** `server.jsonc` and `server.local.jsonc`.
 - A resource that creates items or money needs a rule in `startup`, or the ledger refuses it.
 - Do not load `freeroam`: it gives everyone free vehicles and weapons, and clashes with `o77_spawn`.

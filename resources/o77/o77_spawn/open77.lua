@@ -1,10 +1,11 @@
 resource "o77_spawn"
-version "0.3.0"
+version "0.3.1"
 open77_version "*"
 auto_start true
 
-dependency "open77_creator >=1.1.0"   -- new players build their character with it
-dependency "open77_wardrobe_ui >=0.2.0"   -- ... and then choose their clothes
+-- New players build their character with the first and then choose their clothes with the second.
+dependency "open77_creator >=1.1.0"
+dependency "open77_wardrobe_ui >=0.2.0"
 
 -- "open77:session:gameplayReady" is sent by the platform (open77_appearance).
 server_script "server/config.lua"

@@ -1,10 +1,11 @@
 resource "o77_menu"
-version "0.1.0"
+version "0.1.1"
 open77_version "*"
 auto_start true
 
-dependency "open77_uikit"   -- draws the menu
-dependency "rp_hud"         -- its server half sends each player their own name, money and job
+-- open77_uikit draws the menu. rp_hud's server half sends each player their own name, money and job.
+dependency "open77_uikit"
+dependency "rp_hud"
 
 client_script "client/main.lua"
 

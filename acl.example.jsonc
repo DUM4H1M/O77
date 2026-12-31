@@ -1,0 +1,32 @@
+{
+  // Staff rights. Copy to acl.jsonc, which git ignores: it holds player ids and public keys.
+  // Give yourself the built-in "owner" role in Warden: In-game rights > Known identities.
+  "version": 2,
+  "roles": [
+    {
+      // Handles reports: look, warn, freeze, spectate, ban.
+      "name": "moderator",
+      "permissions": [
+        "command.admin", "command.adminfull",
+        "command.admin.read.*", "command.admin.self.*",
+        "command.admin.player.*", "command.admin.moderate.*",
+        "command.rpadmin", "command.warn", "command.freeze", "command.spectate",
+        "command.tickets", "command.logs", "command.wl"
+      ]
+    },
+    {
+      // Runs the roleplay side: also jobs, money, items, citizen records and live settings.
+      "name": "gamemaster",
+      "permissions": [
+        "command.admin", "command.adminfull", "command.admin.*",
+        "command.rpadmin", "command.warn", "command.freeze", "command.spectate",
+        "command.tickets", "command.logs", "command.wl",
+        "command.setjob", "command.setgrade", "command.jobcheck",
+        "command.setmoney", "command.setbank", "command.givemoney", "command.payday",
+        "command.giveitem", "command.setneeds", "command.civil", "command.config",
+        "command.weather.*", "command.vehicle.*"
+      ]
+    }
+  ],
+  "principals": []
+}

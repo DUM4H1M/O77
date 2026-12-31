@@ -58,7 +58,7 @@
       "open77_uikit", "open77_loot", "open77_playerstate", "open77_transactions", "open77_actions",
 
       // Ours (resources/o77)
-      "o77_spawn",
+      "o77_spawn", "o77_menu",
 
       // Official roleplay pack (resources/rp)
       "rp_config",

@@ -1,17 +1,15 @@
--- rp_identity: client side.
+-- rp_identity: client side. Changed for O77, see UPSTREAM.md: there is no registration form.
 --
--- Three jobs, none of them authoritative:
---   1. the registration form (open77_uikit `input`), whose answers go to the server as-is;
---   2. the ALT+click "Show ID" action on another player (open77_contextmenu), which only
+-- Two jobs, neither of them authoritative:
+--   1. the ALT+click "Show ID" action on another player (open77_contextmenu), which only
 --      asks the server to show the card - range and identity are checked there;
---   3. the RP name over every remote body (Open77.nameplates.set) from the server's directory.
+--   2. the name over every remote body (Open77.nameplates.set) from the server's directory.
 
 local RESOURCE = "rp_identity"
 local REAPPLY_EVERY_MS = 15000 -- overrides are re-applied for bodies that streamed in late
 
 -- playerId (string) -> label, as the server last told us.
 local labels = {}
-local formOpen = false
 
 -- ---------------------------------------------------------------------------------------
 -- Nameplates
@@ -60,72 +58,6 @@ CreateThread(function()
             applyPlate(key, label)
         end
     end
-end)
-
--- ---------------------------------------------------------------------------------------
--- Registration form
--- ---------------------------------------------------------------------------------------
-
-local function uikit(name, ...)
-    local promise, reason = Open77.exports.call("open77_uikit", name, ...)
-    if not promise then return nil, reason end
-    return promise:await()
-end
-
-local FORM = {
-    title = "Night City citizen registration",
-    description = "NCID needs your civil details. Birth date as YYYY-MM-DD; citizens are 18 to 90 years old.",
-    fields = {
-        { id = "firstName", type = "text", label = "First name", max = 24, required = true },
-        { id = "lastName", type = "text", label = "Last name", max = 24, required = true },
-        { id = "birth", type = "text", label = "Birth date (YYYY-MM-DD)", max = 10, required = true },
-        { id = "sex", type = "select", label = "Sex", required = true, options = {
-            { value = "m", label = "Male" },
-            { value = "f", label = "Female" },
-            { value = "x", label = "Other" },
-        } },
-        { id = "origin", type = "select", label = "Origin", required = true, options = {
-            { value = "night_city", label = "Night City native" },
-            { value = "badlands", label = "Badlands" },
-            { value = "corpo", label = "Corpo" },
-            { value = "nomad", label = "Nomad" },
-            { value = "offworld", label = "Off-world" },
-        } },
-    },
-    confirm = "Register",
-    cancel = "Later",
-    timeoutMs = 120000,
-}
-
-local function openRegistration()
-    if formOpen then return end
-    formOpen = true
-    CreateThread(function()
-        local answer, reason = uikit("input", FORM)
-        formOpen = false
-        if answer == nil then
-            -- Never opened: another dialog holds the screen, the surface is not ready...
-            print(("[%s] registration form refused: %s"):format(RESOURCE, tostring(reason)))
-            TriggerServerEvent("rp_identity:formRefused", tostring(reason))
-            return
-        end
-        if not answer.ok then
-            TriggerServerEvent("rp_identity:formClosed", tostring(answer.outcome))
-            return
-        end
-        local v = answer.value or {}
-        TriggerServerEvent("rp_identity:register", {
-            firstName = v.firstName,
-            lastName = v.lastName,
-            birth = v.birth,
-            sex = v.sex,
-            origin = v.origin,
-        })
-    end)
-end
-
-RegisterNetEvent("rp_identity:openRegistration", function()
-    openRegistration()
 end)
 
 -- ---------------------------------------------------------------------------------------

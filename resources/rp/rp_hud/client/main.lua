@@ -265,6 +265,7 @@ AddEventHandler("onClientResourceStart", function(name)
         page:send("config", {
             warnAt = Config.needsWarnAt,
             panelWidthPx = Config.panelWidthPx,
+            showIdentity = Config.showIdentity == true,
         })
         if lastState then
             page:send("state", lastState)

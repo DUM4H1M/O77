@@ -54,6 +54,10 @@ RpHudConfig = {
     -- Page: a need under this percentage turns its bar red.
     needsWarnAt = 25,
 
+    -- Page (O77): draw the player's name and money on the panel. Off: they are in the character menu
+    -- (o77_menu) instead of always on screen.
+    showIdentity = false,
+
     -- Page: panel width in pixels (the plan caps it at 320).
     panelWidthPx = 300,
 

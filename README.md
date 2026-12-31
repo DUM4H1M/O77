@@ -11,7 +11,7 @@ with two players before inviting anyone. The pack calls several of its systems e
 
 | Area | Resources |
 |---|---|
-| Characters | `rp_identity`, `open77_appearance`, `open77_playerstate` (last position), `o77_spawn` (ours) |
+| Characters | `rp_identity`, `open77_appearance`, `open77_creator`, `open77_playerstate` (last position), `o77_spawn` (ours) |
 | Money and items | `rp_economy`, `rp_bank`, `rp_inventory`, `rp_shops`, on the `open77_transactions` ledger |
 | Living in the city | `rp_jobs` (employment and pay), `rp_housing`, `rp_garage`, `rp_needs`, `rp_zones`, `rp_trauma` (death and medics) |
 | Talking | `rp_chat`, `rp_phone`, `rp_radio`, proximity voice |
@@ -44,8 +44,10 @@ You need Windows or Linux (x64), and MySQL or MariaDB. The game is not needed on
 ## Test it on your own machine
 
 Run `start-o77.cmd local` on Windows or `./start-o77.sh local` on Linux. No licence key is needed, and only
-this machine can connect. In the Open//77 launcher, connect to `127.0.0.1:11828` with the local
-development source.
+this machine can connect. In the Open//77 launcher, keep
+the normal **Open//77 Alpha** directory source, sign in, and use **Direct Connect** with
+`127.0.0.1:11828`. The server is not shown in the list. Do not pick the *Local development* source: it
+needs a local copy of the Open//77 login service.
 
 At the first start the console prints a PIN for Warden, the admin panel at <http://127.0.0.1:11830>.
 Give yourself the `owner` role there, under *In-game rights*, after joining once.
@@ -58,7 +60,8 @@ What to look for:
 - `rp_selftest` runs before the bank is ready, so its first count is too low. Type
   `restart rp_selftest` in the console twice: the second run should say `31 passed, 2 failed`. The
   two are `rp_gangs` and `rp_crime`, which are not included.
-- You arrive at Kabuki Market and get the citizen registration form.
+- You arrive at Kabuki Market with a default body and get the citizen registration form. About five
+  seconds after you register and stand still, the character creator opens. `/creator` reopens it.
 - `/money` shows 500, `/inv` opens your pockets, and both are the same after a restart.
 
 ## Go live

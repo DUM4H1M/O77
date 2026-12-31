@@ -9,12 +9,25 @@ SERVER = Path(__file__).resolve().parent.parent / "resources" / "o77" / "o77_spa
 # A tiny stand-in for the platform: one player (7), a readiness gate, timers and life phases.
 HOST = """
 phase, ready, handlers, timers, respawns = "alive", true, {}, {}, 0
+citizen, creators, threads = true, 0, {}
+function CreateThread(fn) threads[#threads + 1] = coroutine.create(fn) end
+function Wait() coroutine.yield() end
+function tick() for _, co in ipairs(threads) do
+    if coroutine.status(co) ~= "dead" then assert(coroutine.resume(co)) end
+end end
+exports = {
+    rp_identity = { isRegistered = function() return citizen end },
+    open77_creator = {
+        expectPlacement = function(_, on) expecting = on; return true end,
+        playerPlaced = function(_, id) assert(id == 7); creators = creators + 1; return true end,
+    },
+}
 function print() end
-function RegisterNetEvent(name, fn) handlers[name] = fn end
+function RegisterNetEvent(name, fn) handlers[name] = handlers[name] or {}; table.insert(handlers[name], fn) end
 AddEventHandler = RegisterNetEvent
 function SetTimeout(ms, fn) timers[#timers + 1] = fn end
 function runTimers() local due = timers; timers = {}; for _, fn in ipairs(due) do fn() end end
-function fire(name, ...) source = 7; handlers[name](...) end
+function fire(name, ...) source = 7; for _, fn in ipairs(handlers[name]) do fn(...) end end
 Open77 = {
     ready = { isReady = function() return ready end },
     players = {
@@ -34,7 +47,7 @@ class SpawnTest(unittest.TestCase):
     def setUp(self):
         self.lua = lua54.LuaRuntime()
         self.lua.execute(HOST)
-        for name in ("config.lua", "main.lua"):
+        for name in ("config.lua", "creator.lua", "main.lua"):
             self.lua.execute((SERVER / name).read_text(encoding="utf-8"))
 
     def run_lua(self, code):
@@ -75,6 +88,33 @@ class SpawnTest(unittest.TestCase):
     def test_rejoining_places_the_player_again(self):
         self.run_lua('fire("open77:session:gameplayReady"); fire("onPlayerDisconnected", "7")')
         self.assertEqual(self.run_lua('fire("open77:session:gameplayReady")'), 2)
+
+    def creators(self, code):
+        self.lua.execute(code)
+        return self.lua.globals().creators
+
+    def test_creator_is_told_to_wait_for_us(self):
+        self.lua.execute("tick()")
+        self.assertTrue(self.lua.globals().expecting)
+
+    def test_creator_opens_after_placement(self):
+        self.assertEqual(self.creators('fire("open77:session:gameplayReady")'), 1)
+
+    def test_creator_waits_for_the_citizen_form(self):
+        self.assertEqual(self.creators('citizen = false; fire("open77:session:gameplayReady"); tick(); tick()'), 0)
+        self.assertEqual(self.creators('citizen = true; fire("rp_identity:changed", 7)'), 1)
+        self.assertEqual(self.creators('tick(); fire("rp_identity:changed", 7)'), 1)
+
+    def test_creator_opens_when_the_record_loads_late(self):
+        self.creators('citizen = false; fire("open77:session:gameplayReady"); tick()')
+        self.assertEqual(self.creators("citizen = true; tick()"), 1)
+
+    def test_creator_opens_for_a_player_at_their_saved_position(self):
+        self.creators('fire("onPlayerReady", "7", "playerstate:restored")')
+        self.assertEqual(self.creators('fire("open77:session:gameplayReady")'), 1)
+
+    def test_creator_opens_without_rp_identity(self):
+        self.assertEqual(self.creators('exports.rp_identity = nil; fire("open77:session:gameplayReady")'), 1)
 
 
 if __name__ == "__main__":

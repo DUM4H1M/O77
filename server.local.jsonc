@@ -48,7 +48,7 @@
       "open77_zones", "open77_blips",
       "open77_weather", "open77_effects",
       "open77_animations", "open77_props", "open77_player_interactions", "open77_perspective",
-      "open77_appearance", "open77_equipment", "open77_wardrobe", "open77_wardrobe_ui",
+      "open77_appearance", "open77_creator", "open77_equipment", "open77_wardrobe", "open77_wardrobe_ui",
       "open77_death", "open77_prevention",
       "open77_vehicles", "open77_weapons",
       "open77_elevators", "open77_doors",
@@ -101,6 +101,10 @@
 
   "convars": {
     // Items and money share one ledger, so a sale either fully happens or does not happen.
-    "rp_inventory_backend": "transactions"
+    "rp_inventory_backend": "transactions",
+
+    // New players build their character in the world (open77_creator), as on the stock server,
+    // instead of in the game's main menu.
+    "open77_appearance_creation": "runtime"
   }
 }

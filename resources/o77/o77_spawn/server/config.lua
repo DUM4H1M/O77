@@ -16,4 +16,9 @@ SpawnConfig = {
     -- open77_playerstate opens the readiness gate with this note after it has put a returning
     -- player back at their saved position. Those players are left where they are.
     placedNote = "playerstate:restored",
+
+    -- After the looks are saved the wardrobe is opened, again and again until it accepts: it refuses
+    -- while the new body is still being dressed.
+    wardrobeRetryMs = 4000,
+    wardrobeTries = 10,
 }

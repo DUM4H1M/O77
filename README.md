@@ -4,8 +4,8 @@ A roleplay server for [Open//77](https://open2077.net), the Cyberpunk 2077 multi
 on the official Open//77 roleplay pack.
 
 **Status: first setup.** The local profile starts on the official server 2.51.0+op77.276 (Linux) with
-MariaDB, and money is still there after a restart. Nobody has joined it with the game yet, so test
-with two players before inviting anyone. The pack calls several of its systems experimental.
+MariaDB, and money is still there after a restart. It has been joined with the game by one player, so
+test with two before inviting anyone. The pack calls several of its systems experimental.
 
 ## What is running
 
@@ -15,7 +15,7 @@ with two players before inviting anyone. The pack calls several of its systems e
 | Money and items | `rp_economy`, `rp_bank`, `rp_inventory`, `rp_shops`, on the `open77_transactions` ledger |
 | Living in the city | `rp_jobs` (employment and pay), `rp_housing`, `rp_garage`, `rp_needs`, `rp_zones`, `rp_trauma` (death and medics) |
 | Talking | `rp_chat`, `rp_phone`, `rp_radio`, proximity voice |
-| Screen | `rp_hud` |
+| Screen | `rp_hud` (needs, job, zone, clock), `o77_menu` (ours: name, money, job) |
 | Staff | `rp_admin`, `rp_logs`, `rp_whitelist` (off by default), `rp_config` (live settings) |
 
 Not included yet: the pack's individual job activities (fixer, netrunner, techie, nomad and others),
@@ -60,8 +60,14 @@ What to look for:
 - `rp_selftest` runs before the bank is ready, so its first count is too low. Type
   `restart rp_selftest` in the console twice: the second run should say `31 passed, 2 failed`. The
   two are `rp_gangs` and `rp_crime`, which are not included.
-- You arrive at Kabuki Market with a default body and get the citizen registration form. About five
-  seconds after you register and stand still, the character creator opens. `/creator` reopens it.
+- You arrive at Kabuki Market with a default body. Your character has your Open//77 login name; there is
+  no form to fill in.
+- About five seconds after you stand still, the character creator opens. Save your look and the
+  wardrobe opens for your clothes. Close it, and the log says `character stage ready`. `/creator` and F2
+  open them again.
+- If the creator cannot take your mouse, it closes after three seconds and tries again, three times at
+  most. The log then says which resource held the mouse. `/closecreator` closes it by hand.
+- Name and money are not on screen. **F3** or `/character` shows them.
 - `/money` shows 500, `/inv` opens your pockets, and both are the same after a restart.
 
 ## Go live
@@ -77,7 +83,9 @@ The pack's texts are in English, but many of its command names are French:
 
 | Command | Does | Command | Does |
 |---|---|---|---|
-| `/carte` | your ID card | `/agence` | job agency |
+| `/character` or F3 | name, money, job | `/carte` | your ID card |
+| `/creator`, `/wardrobe` or F2 | looks, clothes | `/closecreator` | leave the creator |
+| `/interface` | hide the panel | `/agence` | job agency |
 | `/money`, `/solde` | cash, bank balance | `/service` | clock in or out |
 | `/pay`, `/virement` | give cash, bank transfer | `/embaucher`, `/virer` | hire, fire |
 | `/inv` | your pockets | `/garage`, `/concession` | garage, car dealer |

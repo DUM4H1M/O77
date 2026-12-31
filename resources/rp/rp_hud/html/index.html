@@ -76,6 +76,8 @@
     overflow: hidden;
   }
   .row:last-child { margin-bottom: 0; }
+  /* O77: name and money are drawn only when the config asks for them (showIdentity). */
+  body:not(.identity) .identity-only { display: none; }
   .lbl {
     font-size: 9px;
     letter-spacing: 0.14em;
@@ -178,11 +180,11 @@
 </head>
 <body class="boot">
 <div id="panel">
-  <div class="row">
+  <div class="row identity-only">
     <span id="name" class="ell">--</span>
     <span id="pid">#--</span>
   </div>
-  <div class="row money">
+  <div class="row money identity-only">
     <div><span class="lbl">Cash</span><span class="val" id="cashVal"><small>€$</small><span id="cash">--</span></span><span class="pend" id="cashPend"></span></div>
     <div><span class="lbl">Account</span><span class="val" id="accountVal"><small>€$</small><span id="account">--</span></span><span class="pend" id="accountPend"></span></div>
   </div>
@@ -396,6 +398,7 @@
     config: function (c) {
       if (!c || typeof c !== "object") return;
       if (typeof c.warnAt === "number") cfg.warnAt = c.warnAt;
+      body.classList.toggle("identity", c.showIdentity === true);
       if (typeof c.panelWidthPx === "number") {
         var w = clamp(Math.round(c.panelWidthPx), 200, 320);
         document.documentElement.style.setProperty("--w", w + "px");

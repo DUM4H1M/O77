@@ -23,7 +23,7 @@
         "command.tickets", "command.logs", "command.wl",
         "command.setjob", "command.setgrade", "command.jobcheck",
         "command.setmoney", "command.setbank", "command.givemoney", "command.payday",
-        "command.giveitem", "command.setneeds", "command.civil", "command.config",
+        "command.giveitem", "command.setneeds", "command.config",
         "command.weather.*", "command.vehicle.*"
       ]
     }

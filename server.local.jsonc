@@ -1,0 +1,106 @@
+{
+  // O77 roleplay server: local test profile, for one machine only.
+  // No licence key is needed and nobody else can join. It accepts players without checking who
+  // they are, so never use it for a public server. Start it with "start-o77.cmd local" or
+  // "./start-o77.sh local".
+  "schemaVersion": 1,
+
+  "identity": {
+    "name": "O77 Roleplay (local)",
+    "description": "Local test of the O77 roleplay server.",
+    "locale": "en-US",
+    "tags": ["roleplay", "development"],
+    "visibility": "private"
+  },
+
+  "network": {
+    "port": 11828,
+    "publicEndpoint": "127.0.0.1:11828",
+    "maximumPlayers": 8
+  },
+
+  "simulation": {
+    "tickRate": 30,
+    "snapshotRate": 20,
+    "expectedGameBuild": 25000                           // Cyberpunk 2077 patch 2.5
+  },
+
+  "voice": { "enabled": true, "proximityDistance": 15 },
+
+  "masterServer": {
+    "enabled": false,
+    "url": null,
+    "requireConnectTicket": false,
+    "devLocalAuth": true
+  },
+
+  "resources": {
+    "enabled": true,
+    "root": "resources",
+    "autoStart": true,
+    // Only what is listed here runs. Same list as server.jsonc, plus rp_selftest.
+    // tools/check_setup.py reports missing folders and dependencies.
+    "load": [
+      // Platform, from the server download
+      "open77_shell", "open77_pause", "open77_chat", "open77_admin",
+      "open77_voice", "open-voice",
+      "open77_notifications", "open77_contextmenu", "open77_interactions", "open77_worldui",
+      "open77_zones", "open77_blips",
+      "open77_weather", "open77_effects",
+      "open77_animations", "open77_props", "open77_player_interactions", "open77_perspective",
+      "open77_appearance", "open77_equipment", "open77_wardrobe", "open77_wardrobe_ui",
+      "open77_death", "open77_prevention",
+      "open77_vehicles", "open77_weapons",
+      "open77_elevators", "open77_doors",
+
+      // Platform libraries kept in this repository (resources/system)
+      "open77_uikit", "open77_loot", "open77_playerstate", "open77_transactions", "open77_actions",
+
+      // Ours (resources/o77)
+      "o77_spawn",
+
+      // Official roleplay pack (resources/rp)
+      "rp_config",
+      "rp_identity", "rp_economy", "rp_inventory", "rp_jobs",
+      "rp_logs", "rp_whitelist", "rp_admin",
+      "rp_zones", "rp_bank", "rp_needs", "rp_garage", "rp_shops", "rp_housing",
+      "rp_trauma", "rp_phone", "rp_radio", "rp_chat", "rp_hud",
+
+      // Checks the pack at every start. Local only: it writes test data to the database.
+      "rp_selftest"
+    ],
+    "download": {
+      "enabled": true,
+      "listenUrl": "http://127.0.0.1:11829",
+      "publicBaseUrl": "http://127.0.0.1:11829/",
+      "allowInsecureHttp": true
+    }
+  },
+
+  "accessControl": { "file": "acl.jsonc" },
+
+  "database": {
+    "enabled": true,
+    "connectionStringEnvironmentVariable": "OP77_DATABASE_CONNECTION"
+  },
+
+  // Warden, the web admin panel. Keep it on loopback: it controls the whole server.
+  "warden": { "enabled": true, "listenUrl": "http://127.0.0.1:11830" },
+
+  "startup": {
+    // Who may change money and items, and how much may be created per hour. The ledger refuses
+    // everything else. A new job that creates items or money needs its own entry here.
+    "commands": [
+      "ensure open77_transactions",
+      "tunable.set open77_transactions writers rp_economy:cash+bank+soc, rp_inventory, rp_trauma:cash+bank+soc+stash/tti",
+      "tunable.set open77_transactions mint1 rp_economy sys:* money 2000000; rp_inventory sys:* * 2000",
+      "tunable.set open77_transactions mint2 rp_trauma sys:trauma.plans tti_card 500; rp_trauma sys:trauma.billing tti_invoice 2000000",
+      "ensure open77_actions"
+    ]
+  },
+
+  "convars": {
+    // Items and money share one ledger, so a sale either fully happens or does not happen.
+    "rp_inventory_backend": "transactions"
+  }
+}

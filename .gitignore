@@ -1,0 +1,35 @@
+# The server download is unpacked into this folder but never committed, so everything is ignored
+# except the files listed here.
+/*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/UPSTREAM.md
+!/server.jsonc
+!/server.local.jsonc
+!/server.env.example
+!/acl.example.jsonc
+!/start-o77.cmd
+!/start-o77.sh
+!/licenses/
+!/tools/
+!/tests/
+!/resources/
+/resources/*
+!/resources/o77/
+!/resources/rp/
+!/resources/system/
+/resources/system/*
+!/resources/system/open77_actions/
+!/resources/system/open77_loot/
+!/resources/system/open77_playerstate/
+!/resources/system/open77_transactions/
+!/resources/system/open77_uikit/
+
+# Never commit these.
+server.env
+acl.jsonc
+.open77/
+data/
+*.log
+__pycache__/

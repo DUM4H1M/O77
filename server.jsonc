@@ -1,5 +1,5 @@
 {
-  // O77 roleplay server: live profile. Start it with start.cmd (Windows) or ./start.sh (Linux).
+  // O77 roleplay server: live profile. Start it with start-o77.cmd (Windows) or ./start-o77.sh (Linux).
   //
   // Secrets are NOT in this file. The licence key and the database connection come from server.env.
   // Edit the lines marked CHANGE before going live.
@@ -47,15 +47,15 @@
       "open77_voice", "open-voice",
       "open77_notifications", "open77_contextmenu", "open77_interactions", "open77_worldui",
       "open77_zones", "open77_blips",
-      "open77_weather", "open77_effects", "open77_sound",
+      "open77_weather", "open77_effects",
       "open77_animations", "open77_props", "open77_player_interactions", "open77_perspective",
       "open77_appearance", "open77_equipment", "open77_wardrobe", "open77_wardrobe_ui",
-      "open77_playerstate", "open77_death", "open77_prevention",
-      "open77_vehicles", "open77_weapons", "open77_loot",
+      "open77_death", "open77_prevention",
+      "open77_vehicles", "open77_weapons",
       "open77_elevators", "open77_doors",
 
       // Platform libraries kept in this repository (resources/system)
-      "open77_uikit", "open77_transactions", "open77_actions",
+      "open77_uikit", "open77_loot", "open77_playerstate", "open77_transactions", "open77_actions",
 
       // Ours (resources/o77)
       "o77_spawn",

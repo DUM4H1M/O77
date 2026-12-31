@@ -3,9 +3,9 @@
 A roleplay server for [Open//77](https://open2077.net), the Cyberpunk 2077 multiplayer platform, built
 on the official Open//77 roleplay pack.
 
-**Status: first setup.** The configuration passes the checks below, but it has not run on a real
-server yet. The roleplay pack calls several of its systems experimental. Test with two players before
-inviting anyone.
+**Status: first setup.** The local profile starts on the official server 2.51.0+op77.276 (Linux) with
+MariaDB, and money is still there after a restart. Nobody has joined it with the game yet, so test
+with two players before inviting anyone. The pack calls several of its systems experimental.
 
 ## What is running
 
@@ -26,8 +26,8 @@ police, crime and gangs. They depend on how our own gameplay is designed.
 You need Windows or Linux (x64), and MySQL or MariaDB. The game is not needed on the server machine.
 
 1. **Clone this repository**, then download the server from <https://open2077.net/host> and unpack it
-   into the same folder. Git ignores the server's files. If `git status` then shows changed files, the
-   download replaced some of ours: `git checkout -- .` puts them back.
+   into the same folder. Git ignores the server's files. If `git status` then shows changed files, a
+   newer download replaced some of ours: `git checkout -- .` puts them back.
 2. **Create the database.** Use your own password:
 
    ```sql
@@ -43,7 +43,7 @@ You need Windows or Linux (x64), and MySQL or MariaDB. The game is not needed on
 
 ## Test it on your own machine
 
-Run `start.cmd local` on Windows or `./start.sh local` on Linux. No licence key is needed, and only
+Run `start-o77.cmd local` on Windows or `./start-o77.sh local` on Linux. No licence key is needed, and only
 this machine can connect. In the Open//77 launcher, connect to `127.0.0.1:11828` with the local
 development source.
 
@@ -53,8 +53,11 @@ Give yourself the `owner` role there, under *In-game rights*, after joining once
 What to look for:
 
 - The log says `[rp_economy] coordinator ready (store=sql)`.
-- `rp_selftest` ends with a count of passed and failed checks. The `rp_gangs` and `rp_crime` checks
-  fail, because those two are not included.
+- One `database_conflict (SQL 1062)` error from `open77_transactions` at each start is normal: the
+  ledger causes it on purpose to prove that a failed payment is rolled back.
+- `rp_selftest` runs before the bank is ready, so its first count is too low. Type
+  `restart rp_selftest` in the console twice: the second run should say `31 passed, 2 failed`. The
+  two are `rp_gangs` and `rp_crime`, which are not included.
 - You arrive at Kabuki Market and get the citizen registration form.
 - `/money` shows 500, `/inv` opens your pockets, and both are the same after a restart.
 
@@ -63,7 +66,7 @@ What to look for:
 1. Create a licence key at <https://open2077.net/account/keys> and put it in `server.env`.
 2. Set the lines marked `CHANGE` in `server.jsonc`: the name and both addresses.
 3. Open port 11828 (UDP) for the game and 11829 (TCP) for downloads. Keep 11830 closed.
-4. Run `start.cmd` or `./start.sh`. When everything works, change `visibility` to `public`.
+4. Run `start-o77.cmd` or `./start-o77.sh`. When everything works, change `visibility` to `public`.
 
 ## Commands
 
@@ -87,6 +90,8 @@ Staff: `/rpadmin`, `/setjob`, `/givemoney`, `/giveitem`, `/config`, `/logs`, `/w
 - Add every new resource to `load` in **both** `server.jsonc` and `server.local.jsonc`.
 - A resource that creates items or money needs a rule in `startup`, or the ledger refuses it.
 - Do not load `freeroam`: it gives everyone free vehicles and weapons, and clashes with `o77_spawn`.
+
+Use `start-o77`, not the `start.sh` or `Start.cmd` that come with the server: ours load `server.env`.
 
 Tests: `pip install lupa`, then `python -m unittest discover -s tests`.
 

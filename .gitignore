@@ -9,8 +9,8 @@
 !/server.local.jsonc
 !/server.env.example
 !/acl.example.jsonc
-!/start.cmd
-!/start.sh
+!/start-o77.cmd
+!/start-o77.sh
 !/licenses/
 !/tools/
 !/tests/
@@ -21,6 +21,8 @@
 !/resources/system/
 /resources/system/*
 !/resources/system/open77_actions/
+!/resources/system/open77_loot/
+!/resources/system/open77_playerstate/
 !/resources/system/open77_transactions/
 !/resources/system/open77_uikit/
 

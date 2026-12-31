@@ -1,8 +1,8 @@
 {
   // O77 roleplay server: local test profile, for one machine only.
   // No licence key is needed and nobody else can join. It accepts players without checking who
-  // they are, so never use it for a public server. Start it with "start.cmd local" or
-  // "./start.sh local".
+  // they are, so never use it for a public server. Start it with "start-o77.cmd local" or
+  // "./start-o77.sh local".
   "schemaVersion": 1,
 
   "identity": {
@@ -46,15 +46,15 @@
       "open77_voice", "open-voice",
       "open77_notifications", "open77_contextmenu", "open77_interactions", "open77_worldui",
       "open77_zones", "open77_blips",
-      "open77_weather", "open77_effects", "open77_sound",
+      "open77_weather", "open77_effects",
       "open77_animations", "open77_props", "open77_player_interactions", "open77_perspective",
       "open77_appearance", "open77_equipment", "open77_wardrobe", "open77_wardrobe_ui",
-      "open77_playerstate", "open77_death", "open77_prevention",
-      "open77_vehicles", "open77_weapons", "open77_loot",
+      "open77_death", "open77_prevention",
+      "open77_vehicles", "open77_weapons",
       "open77_elevators", "open77_doors",
 
       // Platform libraries kept in this repository (resources/system)
-      "open77_uikit", "open77_transactions", "open77_actions",
+      "open77_uikit", "open77_loot", "open77_playerstate", "open77_transactions", "open77_actions",
 
       // Ours (resources/o77)
       "o77_spawn",

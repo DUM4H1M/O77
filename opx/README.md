@@ -4,8 +4,9 @@
 own folder (`%USERPROFILE%\O77-OPX`) and its own database (`opx77`). The older server is not touched. Only the
 corrections listed below are changed.
 
-**Status:** all 47 resources start without errors on server 2.51.0+op77.276 (Linux) with MariaDB. Creating a
-character works in the game. The roles and the clothes step are tested in simulation, not yet in the game.
+**Status:** all 49 resources start without errors on server 2.51.0+op77.276 (Linux) with MariaDB. Creating a
+character, the roles and the clothes step work in the game. The inventory screen is tested in simulation, not yet
+in the game.
 
 ## Set up and start (Windows)
 
@@ -45,3 +46,18 @@ body, then the clothes, then the city with the starting items of the role.
 - A message names each starting item that arrived, and each that did not and why. `/role` tries the missing ones again.
 - The role's own items (toolkit, camera, cyberdeck and so on) have no effect yet.
 - Other resources can read the role with `exports.o77_roles:GetRole(playerId)` on the server.
+
+## Inventory
+
+Our own resource `resources/o77_inventory` replaces the menu wheel of the inventory key (I) with a full screen. The
+contents, weights and weapons stay in `opx_inventory`, which still checks every action.
+
+- The tabs are All, Weapons, Consumables, Cyberdeck, Cyberware, Wardrobe and Miscellaneous. `config.lua` decides
+  where an item goes: by its id, by the start of its id (`cyberware_`, `clothes_` and so on), or by what it is.
+- Click an item for its options, double-click a weapon to equip it or put it away, and drag an item out of the panel
+  to drop it. **Drop** puts it on the ground. **Destroy** is what OPX//77 called drop: the item is gone.
+- Anyone close to an item on the ground can pick it up with E. It disappears after an hour
+  (`Config.ground.keepMinutes`) and when the server restarts. The server log keeps who dropped and picked up what.
+- The objects on the ground are drawn by `open77_props`, which is in the load list for this.
+- If the screen cannot open, the menu wheel of OPX//77 opens instead. The trunk of a vehicle still uses that wheel.
+- `python -m unittest tests.test_o77_inventory` plays all of this against the real `opx_inventory` code.

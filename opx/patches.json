@@ -124,5 +124,23 @@
     "why": "Ask the platform for the clothing record of a new character.",
     "find": "RegisterNetEvent('opx_character:creatorSaved', function()",
     "replace": "RegisterNetEvent('opx_character:needClothes', function()\n    TriggerServerEvent('open77:presentation:request')\nend)\n\nRegisterNetEvent('opx_character:creatorSaved', function()"
+  },
+  {
+    "file": "opx_inventory/client/modules/ui.lua",
+    "why": "The inventory key opens our inventory screen (o77_inventory). The menu of OPX//77 stays as the fallback when that screen is not available.",
+    "find": "\tif main and main:isOpen() then return main:close() end\n\tTriggerServerEvent('opx_inventory:open')",
+    "replace": "\tif main and main:isOpen() then return main:close() end\n\tlocal ok, taken = pcall(Open77.exports.callSync, 'o77_inventory', 'Toggle',\n\t\tOpen77.input.keyFor('opx_inventory.open') or Config.key)\n\tUI.screen = ok and taken == true\n\tif UI.screen then return end\n\tTriggerServerEvent('opx_inventory:open')"
+  },
+  {
+    "file": "opx_inventory/client/modules/ui.lua",
+    "why": "Second half of the line above: do not open the menu behind our screen.",
+    "find": "\tif not open then return end\n\tlocal menu, reason",
+    "replace": "\tif not open or UI.screen then return end\n\tlocal menu, reason"
+  },
+  {
+    "file": "opx_inventory/server/actions.lua",
+    "why": "Dropping an item on the ground, where others can pick it up. OPX//77 can only destroy it. A weapon is put away first, so its ammunition is counted.",
+    "find": "\tequip = function(st, data)\n",
+    "replace": "\tground = function(st, data)\n\t\tif Open77.players.isDead(st.source) == true then return false, 'dead' end\n\t\tlocal ok, why = Inv.UnequipLeaving(st, data.item, data.count, data.instance)\n\t\tif not ok then return false, why end\n\t\tlocal sel, missing = Inv.Pick(st.pockets, data.item, data.count, data.instance)\n\t\tif not sel then return false, missing end\n\t\tif sel.ids and #sel.ids > 1 then return false, 'too_many' end\n\t\tlocal id = sel.ids and sel.ids[1] or nil\n\t\t-- No wait from here on: the item is either in the pockets or on the ground.\n\t\tlocal called, placed, reason = pcall(Open77.exports.callSync, 'o77_inventory', 'Place', st.source, data.item,\n\t\t\tdata.count, id and Inv.Copy(st.pockets.instances[id].meta) or nil)\n\t\tif not called then return false, 'ground_unavailable' end\n\t\tif placed ~= true then return false, reason end\n\t\treturn Inv.RemoveFrom(st, data.item, data.count, id)\n\tend,\n\tequip = function(st, data)\n"
   }
 ]

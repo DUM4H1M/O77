@@ -60,14 +60,22 @@ function Install-Resources {
         Write-Host "  $($entry.Name)"
     }
 
-    # A local test server has no verified accounts, and OPX//77 then finds no characters for anyone.
-    # This is its own documented setting for that case. Never use it on a public server.
-    $config = Join-Path (Join-Path $root 'opx_core') 'config.lua'
-    $text = [IO.File]::ReadAllText($config)
-    if ($text -notmatch '(?m)^Config\.identifierFallback = true') {
-        $changed = $text -replace '(?m)^Config\.identifierFallback = false', 'Config.identifierFallback = true'
-        if ($changed -eq $text) { throw 'identifierFallback was not found in opx_core\config.lua.' }
-        Save $config $changed
+    Step 'Our fixes'
+    # Small corrections to OPX//77, each with its reason, in patches.json. Applied once, checked every time.
+    foreach ($patch in (Get-Content -Raw (Join-Path $Here 'patches.json') | ConvertFrom-Json)) {
+        $file = Join-Path $root $patch.file
+        $text = [IO.File]::ReadAllText($file)
+        # Git may have written the file with Windows line endings.
+        $eol = if ($text.Contains("`r`n")) { "`r`n" } else { "`n" }
+        $find = $patch.find.Replace("`n", $eol)
+        $replace = $patch.replace.Replace("`n", $eol)
+        if ($text.Contains($replace) -and ($replace.Contains($find) -or -not $text.Contains($find))) { continue }
+        $first = $text.IndexOf($find, [StringComparison]::Ordinal)
+        if ($first -lt 0 -or $text.IndexOf($find, $first + 1, [StringComparison]::Ordinal) -ge 0) {
+            throw "$($patch.file) is not the version this fix was made for: $($patch.why)"
+        }
+        Save $file ($text.Replace($find, $replace))
+        Write-Host "  $($patch.file): $($patch.why)"
     }
 }
 

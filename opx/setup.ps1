@@ -75,7 +75,7 @@ function Install-Settings {
     Step 'Settings'
     foreach ($name in 'server.jsonc', 'start-opx.cmd') { Copy-Item -Force (Join-Path $Here $name) (Join-Path $Target $name) }
     $acl = Join-Path $Target 'acl.jsonc'
-    if (-not (Test-Path $acl)) { Copy-Item (Join-Path $Here 'acl.jsonc') $acl }
+    if (-not (Test-Path $acl)) { Copy-Item (Join-Path $Here 'acl.example.jsonc') $acl }
     Write-Host 'Done.'
 }
 

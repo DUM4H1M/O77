@@ -1,0 +1,20 @@
+[
+  {
+    "file": "rp_identity/client/main.lua",
+    "why": "The registration form waits until the character creator is closed. Both need the mouse, and the creator cannot be clicked when the form has it.",
+    "find": "    formOpen = true\n    CreateThread(function()\n        local answer, reason = uikit(\"input\", FORM)\n",
+    "replace": "    formOpen = true\n    CreateThread(function()\n        -- O77: the creator opens some seconds after joining; give it 45 s to appear, then wait for it to close.\n        local waited = 0\n        while O77Creator.open or (not O77Creator.seen and waited < 45000) do\n            Wait(500)\n            waited = waited + 500\n        end\n        if O77Creator.seen then Wait(1500) end\n        local answer, reason = uikit(\"input\", FORM)\n"
+  },
+  {
+    "file": "rp_identity/client/main.lua",
+    "why": "Same fix: remember whether the character creator is open.",
+    "find": "local formOpen = false\n",
+    "replace": "local formOpen = false\n\nO77Creator = { open = false, seen = false } -- O77\nAddEventHandler(\"open77_creator:visibility\", function(visible)\n    O77Creator.open = visible == true\n    O77Creator.seen = O77Creator.seen or O77Creator.open\nend)\n"
+  },
+  {
+    "file": "rp_identity/open77.lua",
+    "why": "Same fix: the right to hear the character creator open and close.",
+    "find": "permissions {\n",
+    "replace": "permissions {\n    \"local.events\",    -- O77: client, hears open77_creator:visibility\n"
+  }
+]

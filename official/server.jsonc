@@ -1,0 +1,125 @@
+{
+  // Official pack test server: this machine only. official/setup.ps1 copies this file into the test folder.
+  // No licence key is needed and nobody else can join. It accepts players without checking who
+  // they are, so never use it for a public server.
+  "schemaVersion": 1,
+
+  "identity": {
+    "name": "O77 official pack (local)",
+    "description": "Local test of the official roleplay pack.",
+    "locale": "en-US",
+    "tags": ["roleplay", "development"],
+    "visibility": "private"
+  },
+
+  "network": {
+    "port": 11828,
+    "publicEndpoint": "127.0.0.1:11828",
+    "maximumPlayers": 8
+  },
+
+  "simulation": {
+    "tickRate": 30,
+    "snapshotRate": 20,
+    "expectedGameBuild": 25000                           // Cyberpunk 2077 patch 2.5
+  },
+
+  "voice": { "enabled": true, "proximityDistance": 15 },
+
+  "masterServer": {
+    "enabled": false,
+    "url": null,
+    "requireConnectTicket": false,
+    "devLocalAuth": true
+  },
+
+  "resources": {
+    "enabled": true,
+    "root": "resources",
+    "autoStart": true,
+    // Everything here is the official list: the stock Night City Freeroam server, which also handles
+    // arriving and respawning for the pack, then the job libraries, then the roleplay pack.
+    "load": [
+      // Stock server (templates/freeroam in the server download)
+      "open77_preflight", "open77_ragdoll", "polyzone", "open77_contextmenu", "open77_admin",
+      "open77_shell", "open77_pause", "open77_watermark", "open77_chat", "open77_voice", "open-voice",
+      "open77_weather", "open77_nameplates", "open77_blips", "open77_notifications", "open77_death",
+      "open77_appearance", "open77_creator", "open77_cyberware", "open77_prediction", "open77_dash",
+      "open77_reflex", "open77_cyberware_lab", "open77_effects", "open77_equipment", "open77_wardrobe",
+      "open77_wardrobe_ui", "open77_perspective", "open77_animations", "open77_prevention",
+      "open77_player_interactions", "open77_vehicles", "open77_vehicle_siren", "open77_traffic",
+      "open77_pedestrians", "open77_elevators", "open77_doors", "open77_weapons", "open77_props",
+      "open77_tv", "open77_remote_camera", "open77_interactions", "open77_scenes", "open77_quickhack",
+      "open77_braindance", "open77_worldui", "open77_zones", "op77_map3d", "freeroam", "open77_freeroam",
+
+      // Job libraries of the pack
+      "open77_uikit", "open77_sound", "open77_loot", "open77_fuel", "open77_transactions",
+      "open77_actions", "open77_containers", "open77_rp_basics",
+
+      // Core
+      "rp_config", "rp_identity", "rp_economy", "rp_inventory", "rp_jobs", "rp_logs", "rp_whitelist",
+      "rp_admin", "rp_chat", "rp_hud",
+
+      // City life
+      "rp_zones", "rp_bank", "rp_needs", "rp_garage", "rp_cargo", "rp_shops", "rp_housing", "rp_phone",
+      "rp_radio", "rp_ambiance", "rp_fireworks",
+
+      // Jobs. Left out on purpose: rp_drones (its own README says it failed in the game),
+      // rp_medic and rp_shop (older versions of rp_trauma and rp_shops),
+      // and rp_salvage (the alternative to rp_ferrailleur: only one may run, and it sells no tools).
+      "rp_trauma", "rp_ncpd", "rp_mdt", "rp_delamain", "eval_taxi", "rp_mecano", "rp_ferrailleur", "rp_bar",
+      "rp_vigile", "rp_streetfood", "rp_techie", "rp_chooh2", "rp_ripperdoc", "rp_fixer", "rp_netrunner",
+      "rp_nomade",
+
+      // Crime, needs the jobs above
+      "rp_gangs", "rp_crime"
+    ],
+    "download": {
+      "enabled": true,
+      "listenUrl": "http://127.0.0.1:11829",
+      "publicBaseUrl": "http://127.0.0.1:11829/",
+      "allowInsecureHttp": true
+    }
+  },
+
+  "accessControl": { "file": "acl.jsonc" },
+
+  "database": {
+    "enabled": true,
+    "connectionStringEnvironmentVariable": "OP77_DATABASE_CONNECTION"
+  },
+
+  // Warden, the web admin panel. Keep it on loopback: it controls the whole server.
+  "warden": { "enabled": true, "listenUrl": "http://127.0.0.1:11830" },
+
+  "startup": {
+    // Settings from the READMEs of the pack. The ledger creates no items or money without a rule here:
+    // who may create what, and how much per hour. A rule line holds at most 256 characters.
+    "commands": [
+      "ensure open77_transactions",
+      "tunable.set open77_transactions mint1 rp_economy sys:* money 2000000; rp_inventory sys:* * 2000; rp_streetfood sys:streetfood.kitchen * 600; rp_streetfood sys:streetfood.supplier * 5000",
+      "tunable.set open77_transactions mint2 rp_trauma sys:trauma.plans tti_card 500; rp_trauma sys:trauma.billing tti_invoice 2000000; rp_ripperdoc sys:ripperdoc.supplier * 40; rp_netrunner sys:netrunner * 300",
+      "tunable.set open77_transactions mint3 rp_techie sys:techie.workshop tch_alloy_plate 400; rp_techie sys:techie.workshop tch_wire_loom 200; rp_techie sys:techie.workshop tch_mod_suppressor 60; rp_techie sys:techie.workshop tch_mod_magazine 60; rp_techie sys:techie.workshop tch_mod_sight 40",
+      "tunable.set open77_transactions mint4 rp_techie sys:techie.workshop tch_logic_board 100; rp_techie sys:techie.workshop tch_cw_servo 40; rp_techie sys:techie.workshop tch_cw_neural_link 30; rp_techie sys:techie.workshop tch_cw_optic 30; rp_techie sys:techie.dealer scrap_metal 300",
+      "tunable.set open77_transactions mint5 rp_techie sys:techie.dealer copper_wire 200; rp_techie sys:techie.dealer chip 40",
+      "tunable.set open77_transactions mint6 rp_chooh2 sys:chooh2.fields * 2000; rp_chooh2 sys:chooh2.refinery chooh2_canister 400; rp_nomade sys:nomad nomad_crate 500; rp_nomade sys:nomad.supplier nomad_contraband 2000",
+      // These do not start by themselves. The rest starts on its own or because another part needs it.
+      "ensure open77_rp_basics",
+      "ensure rp_cargo",
+      "ensure rp_streetfood",
+      "ensure rp_techie",
+      "ensure rp_chooh2",
+      "ensure rp_ripperdoc",
+      "ensure rp_fixer",
+      "ensure rp_netrunner"
+    ]
+  },
+
+  "convars": {
+    // Items and money share one ledger. The newer jobs of the pack need it.
+    "rp_inventory_backend": "transactions",
+
+    // New characters are built in the world, as on the stock server.
+    "open77_appearance_creation": "runtime"
+  }
+}

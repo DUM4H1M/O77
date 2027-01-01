@@ -1,0 +1,40 @@
+{
+  "server": {
+    "version": "2.51.0+op77.276",
+    "url": "https://cdn.open77.dev/server/2.51.0+op77.276/open77-server-2.51.0+op77.276-win-x64.zip",
+    "sha256": "26b4a9968233758602b85bba11880dd99e1392cee64584da73a2fee80d431270"
+  },
+  "repositories": "https://github.com/opx77-framework/",
+  "commits": {
+    "opx_core": "b1a57c26d18375d5e2225eea0482428dd442932a",
+    "opx_weather": "7742460472bb6544052dda3177621831c3b345b1",
+    "opx_dialog": "6e760a678d86fdf05da7db092ab613f13a779ed7",
+    "opx_menu": "462c7ecefe2732d2c3bf9fc7e21996ae9ad06747",
+    "opx_logs": "7def7d50d4ec8217537aaf4203123f1d3b8de4dd",
+    "opx_admin": "02cc6bb76a007bfe43c4703efea2f9fcd737a36f",
+    "opx_target": "e419d62e61d1e515dc3ba03b947df2c0f249b84c",
+    "opx_notification": "929a263876e6afa13764f384ff47874bf97ec770",
+    "opx_chat": "a9e970ededac16a4140aecfc0229924d84662741",
+    "opx_hud": "eceb469d4c4c88dcd01506900fdc82c4edd38466",
+    "opx_skin": "65ffd75a7092edf28eaf6d1158631e59a3fe3d25",
+    "opx_creator": "c8ebff6c5347e9d73c535f5a49c7e4ee38b701bd",
+    "opx_inventory": "02ab4e771fb730edf180fa359b3cab5d7cdcabfb",
+    "opx_weapons": "b3e169a3a6e7b6cf871ba9402feb09055f59c0a5",
+    "opx_bank": "568e4bbd094318926f50645edef17a326f143493",
+    "opx_progress": "75324ee12e1ae48b8b33181adba31b6c5e06b1f3",
+    "opx_society": "fc38f3d6405dd859d63c407843ed3196b70b7155",
+    "opx_medical": "18030d2bc04a7628096650cbbd7919999ee1c277",
+    "opx_needs": "80b458d0fdc1520d6112f03b3504150d54ee0cb5",
+    "opx_traumateam": "bebab38cf881f2430318e624cd8fde8fb3bac7de",
+    "opx_garage": "1495a799b3cf24cf41664e0daedcccbd094502d7",
+    "opx_dealership": "5fc66870304120d5ec99021aaecc4a510e4b184f",
+    "opx_doors": "a73219a266f3e4f83f07a799194ae31a2a2bbce5",
+    "opx_shops": "c09fca31c86a904f14e9504673cd8b4fc3331eb8",
+    "opx_clotheshop": "65de276d0c63d84f7b12a8651b2877e5d62ddc71",
+    "opx_emotes": "edae88cb680efaf2635646d9872bf0449de0be6c",
+    "opx_vehiclekeys": "8673618f25f376cabc7313ad089b47d0c1c94f4a",
+    "opx_billing": "68e7dfb5ffaa51f32c2d6a64f7bd8104fb81a64c",
+    "opx_rental": "23c8322721ad841fb75e9fe9c1b7d94af4aa2c59",
+    "opx_character": "f3f0217a0e4a3b745d790a38ed03e26bdad47547"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "server": {
+    "version": "2.51.0+op77.276",
+    "url": "https://cdn.open77.dev/server/2.51.0+op77.276/open77-server-2.51.0+op77.276-win-x64.zip",
+    "sha256": "26b4a9968233758602b85bba11880dd99e1392cee64584da73a2fee80d431270"
+  },
+  "pack": {
+    "repository": "https://github.com/Open2077/open77-resources.git",
+    "commit": "51e226ed630c5cd0fcfea1bd3b354148ec299ef0"
+  }
+}

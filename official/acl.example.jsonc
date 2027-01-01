@@ -1,0 +1,6 @@
+{
+  // Staff rights. Give yourself the "owner" role in Warden: In-game rights > Known identities.
+  "version": 2,
+  "roles": [],
+  "principals": []
+}

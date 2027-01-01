@@ -75,8 +75,9 @@ Config.text = {
     pickCancel = 'Later',
     later = 'You can choose your role at any time with /role.',
     picked = 'You are now a %s.',
-    kit = 'Your %s starting items are in your inventory.',
-    kitFailed = 'Some starting items could not be added. Make room in your inventory and rejoin.',
+    kit = 'Starting items received: %s.',
+    kitFull = 'You have no room for: %s. Drop or use something, then type /role to receive it.',
+    kitFailed = 'Not received because of a server problem: %s. Type /role to try again.',
     yourRole = 'You are a %s. Only a moderator can reset a role.',
     wasReset = 'A moderator reset your role. You can choose again.',
 }

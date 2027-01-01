@@ -77,6 +77,13 @@ function Install-Resources {
         Save $file ($text.Replace($find, $replace))
         Write-Host "  $($patch.file): $($patch.why)"
     }
+
+    Step 'Our resources'
+    # Replaced as a whole every time, so edit them in the O77 folder and not in O77-OPX.
+    $own = Join-Path (Join-Path $Target 'resources') 'o77'
+    if (Test-Path $own) { Remove-Item -Recurse -Force $own }
+    Copy-Item -Recurse (Join-Path $Here 'resources') $own
+    Get-ChildItem -Directory $own | ForEach-Object { Write-Host "  $($_.Name)" }
 }
 
 function Install-Settings {

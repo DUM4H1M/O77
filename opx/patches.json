@@ -52,5 +52,77 @@
     "why": "Sorting a long clothing list in one go exceeds the script limit of the game, and the creator then hides every clothing choice. Sort in small parts.",
     "find": "\tfor _, item in ipairs(items) do item.sort = item.label:lower() end\n\ttable.sort(items, function(a, b)\n\t\tif a.sort ~= b.sort then return a.sort < b.sort end\n\t\treturn a.record < b.record\n\tend)\n",
     "replace": "\t-- Short runs are sorted by the built-in sort, then merged with a pause every few thousand steps.\n\tlocal byKey, runs, steps = {}, {}, 0\n\tlocal function pace()\n\t\tsteps = steps + 1\n\t\tif steps % 2000 == 0 then Wait(0) end\n\tend\n\tWait(0)\n\tfor i, item in ipairs(items) do\n\t\tlocal sortKey = item.label:lower() .. '\\0' .. item.record\n\t\tbyKey[sortKey] = item\n\t\tif (i - 1) % 200 == 0 then runs[#runs + 1] = {} end\n\t\tlocal run = runs[#runs]\n\t\trun[#run + 1] = sortKey\n\t\tpace()\n\tend\n\tfor _, run in ipairs(runs) do\n\t\ttable.sort(run)\n\t\tWait(0)\n\tend\n\twhile #runs > 1 do\n\t\tlocal merged = {}\n\t\tfor i = 1, #runs, 2 do\n\t\t\tlocal a, b = runs[i], runs[i + 1] or {}\n\t\t\tlocal out, x, y = {}, 1, 1\n\t\t\twhile a[x] or b[y] do\n\t\t\t\tif not b[y] or (a[x] and a[x] <= b[y]) then\n\t\t\t\t\tout[#out + 1], x = a[x], x + 1\n\t\t\t\telse\n\t\t\t\t\tout[#out + 1], y = b[y], y + 1\n\t\t\t\tend\n\t\t\t\tpace()\n\t\t\tend\n\t\t\tmerged[#merged + 1] = out\n\t\tend\n\t\truns = merged\n\tend\n\tfor i, sortKey in ipairs(runs[1] or {}) do items[i] = byKey[sortKey] end\n"
+  },
+  {
+    "file": "opx_character/open77.lua",
+    "why": "The character form and the roles come from our own resource o77_roles.",
+    "find": "    \"opx_core\",\n    \"opx_menu\",\n",
+    "replace": "    \"opx_core\",\n    \"opx_menu\",\n    \"o77_roles\",\n"
+  },
+  {
+    "file": "opx_character/client/main.lua",
+    "why": "Use the character form that also asks for a role.",
+    "find": "local Inputs = require('@opx_dialog')",
+    "replace": "local Inputs = require('@o77_roles')"
+  },
+  {
+    "file": "opx_character/client/main.lua",
+    "why": "Send the chosen role along with the name and the date of birth.",
+    "find": "            birthdate = dateOf(values.birthdate),\n",
+    "replace": "            birthdate = dateOf(values.birthdate),\n            role = values.role,\n"
+  },
+  {
+    "file": "opx_character/server/main.lua",
+    "why": "Keep the chosen role for the character that was just created.",
+    "find": "        Char.log('info', '%d created %s (%s %s)', src, citizenId, firstname, lastname)\n",
+    "replace": "        Char.log('info', '%d created %s (%s %s)', src, citizenId, firstname, lastname)\n        pcall(Open77.exports.callSync, 'o77_roles', 'Reserve', src, citizenId, info.role)\n"
+  },
+  {
+    "file": "opx_character/server/state.lua",
+    "why": "First the body alone. The clothes have their own step after it.",
+    "find": "{ mode = 'creation', canCancel = false })",
+    "replace": "{ mode = 'creation', canCancel = false,\n        entries = { 'profile', 'body', 'face', 'eyes', 'hair', 'makeup', 'marks' } })"
+  },
+  {
+    "file": "opx_character/server/placement.lua",
+    "why": "The clothes step: opens after the body is saved. A new character has no clothing record yet on the platform, so ask for one and wait for it, or no clothing choice works. If the step cannot open twice, the character enters the world anyway.",
+    "find": "-- Opens the creator for the character in creation.",
+    "replace": "-- Our clothes step. Returns true when it is on its way to the screen. Coroutine only.\nfunction Char.startClothes(src, s)\n    s.creationStep = 'clothes'\n    local function ready()\n        local ok, layers = pcall(function() return exports.open77_appearance:getLayers(src) end)\n        return ok and layers ~= nil\n    end\n    for _ = 1, 10 do\n        if ready() then break end\n        Char.send(src, 'needClothes')\n        Wait(1100)\n        if not Char.still(src, s) then return false end\n    end\n    if not ready() then Char.log('warn', 'no clothing record for %d yet', src) end\n    Wait(1000)\n    if not Char.still(src, s) then return false end\n    s.busy = false\n    local opened, reason = Char.core('OpenCreator', src, {\n        mode = 'creation', canCancel = true, scope = 'clothing',\n        title = 'Your clothes', subtitle = 'Pick what you wear on your first day in Night City.', confirmLabel = 'Enter Night City',\n    })\n    if opened == true then return true end\n    s.busy = true\n    Char.log('warn', 'clothes step not opened for %d: %s', src, tostring(reason))\n    return false\nend\n\n-- The clothes step closed without a save: open it once more, then go on with what the character wears.\nfunction Char.clothesClosed(src, s, reason)\n    s.busy = true\n    s.clothesTries = (s.clothesTries or 0) + 1\n    if s.clothesTries < 2 then\n        Char.send(src, 'creatorAgain')\n        Wait(1000)\n        if not Char.still(src, s) then return end\n        if Char.startClothes(src, s) or not Char.still(src, s) then return end\n    end\n    Char.log('info', '%d enters the world without the clothes step (%s)', src, tostring(reason))\n    s.busy = false\n    Char.creatorSaved(src, s.creating, s.creationFamily)\nend\n\n-- Opens the creator for the character in creation."
+  },
+  {
+    "file": "opx_character/server/placement.lua",
+    "why": "Every creation starts with the body step.",
+    "find": "function Char.startCreator(src, s)\n",
+    "replace": "function Char.startCreator(src, s)\n    s.creationStep, s.clothesTries = 'body', 0\n"
+  },
+  {
+    "file": "opx_character/server/main.lua",
+    "why": "Name the handler of a saved look, so the clothes step can use it too.",
+    "find": "AddEventHandler('opx:creator:saved', function(player, characterKey, family)",
+    "replace": "function Char.creatorSaved(player, characterKey, family)"
+  },
+  {
+    "file": "opx_character/server/main.lua",
+    "why": "Second half of the line above.",
+    "find": "        Char.finishCreation(src, s)\n    end)\nend)\n",
+    "replace": "        Char.finishCreation(src, s)\n    end)\nend\nAddEventHandler('opx:creator:saved', Char.creatorSaved)\n"
+  },
+  {
+    "file": "opx_character/server/main.lua",
+    "why": "After the body, open the clothes step. The creation is finished when that one is saved.",
+    "find": "        -- The look is stored by open77_appearance: a failing core only means",
+    "replace": "        if s.creationStep == 'body' then\n            s.creationFamily = family\n            if Char.startClothes(src, s) or not Char.still(src, s) then return end\n        end\n        -- The look is stored by open77_appearance: a failing core only means"
+  },
+  {
+    "file": "opx_character/server/main.lua",
+    "why": "A closed clothes step does not send the player back to the body.",
+    "find": "    CreateThread(function() Char.creatorFailed(src, s, reason) end)\n",
+    "replace": "    if s.creationStep == 'clothes' then\n        return CreateThread(function() Char.clothesClosed(src, s, reason) end)\n    end\n    CreateThread(function() Char.creatorFailed(src, s, reason) end)\n"
+  },
+  {
+    "file": "opx_character/client/main.lua",
+    "why": "Ask the platform for the clothing record of a new character.",
+    "find": "RegisterNetEvent('opx_character:creatorSaved', function()",
+    "replace": "RegisterNetEvent('opx_character:needClothes', function()\n    TriggerServerEvent('open77:presentation:request')\nend)\n\nRegisterNetEvent('opx_character:creatorSaved', function()"
   }
 ]

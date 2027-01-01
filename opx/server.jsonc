@@ -85,6 +85,8 @@
       "opx_vehiclekeys",
       "opx_billing",
       "opx_rental",
+      // Ours: the roles and the character form. It must start before opx_character, which uses it.
+      "o77_roles",
       "opx_character"
     ],
     "download": {

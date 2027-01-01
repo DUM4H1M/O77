@@ -1,0 +1,41 @@
+<rml>
+<head>
+    <title>Character form</title>
+    <link type="text/rcss" href="nui://open77/open77.rcss"/>
+    <link type="text/rcss" href="form.rcss"/>
+</head>
+<body>
+<div id="screen">
+    <div id="panel">
+        <div id="head">
+            <div id="title"></div>
+            <div id="subtitle"></div>
+        </div>
+        <div id="identity"></div>
+        <div id="role-line">
+            <div id="role-label"></div>
+            <div id="role-note"></div>
+        </div>
+        <div id="cards"></div>
+        <div id="detail">
+            <div id="picture"></div>
+            <div id="words">
+                <div id="hint"></div>
+                <div id="about">
+                    <div id="about-top"><div id="about-name"></div><div id="chosen"></div></div>
+                    <div id="about-tag"></div>
+                    <div id="about-text"></div>
+                    <div id="kit-label"></div>
+                    <div id="about-kit"></div>
+                </div>
+            </div>
+        </div>
+        <div id="foot">
+            <div id="status"></div>
+            <button id="cancel"></button>
+            <button id="submit"></button>
+        </div>
+    </div>
+</div>
+</body>
+</rml>

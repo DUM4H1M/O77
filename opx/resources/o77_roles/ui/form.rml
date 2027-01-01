@@ -12,6 +12,7 @@
             <div id="subtitle"></div>
         </div>
         <div id="identity"></div>
+        <div id="dates"><div id="born"></div><div id="now"></div></div>
         <div id="role-line">
             <div id="role-label"></div>
             <div id="role-note"></div>

@@ -7,7 +7,8 @@ local form          -- the open form
 local results = {}  -- [token] = { owner, values, reason } until the library reads it
 local serial = 0
 
-local INPUTS = { 'firstname', 'lastname', 'birthdate' }
+local INPUTS = { 'firstname', 'lastname', 'day', 'month', 'year' }
+local DIGITS = { day = 2, month = 2, year = 4 } -- these take numbers only, this many
 
 local function sound(name)
     local event = Config.sounds and Config.sounds[name]
@@ -42,10 +43,34 @@ local function kitText(role)
     return table.concat(out, ',  ')
 end
 
+-- The date in the three boxes: year, month, day, or nil and what is wrong with it.
+local DAYS = { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 }
+local function dateIn(values)
+    local d, m, y = tonumber(values.day), tonumber(values.month), tonumber(values.year)
+    if not d or not m or not y or d < 1 or #values.year < 4 then return nil, TEXT.dateMissing end
+    if m < 1 or m > 12 then return nil, TEXT.monthWrong end
+    local last = DAYS[m]
+    if m == 2 and y % 4 == 0 and (y % 100 ~= 0 or y % 400 == 0) then last = 29 end
+    if d > last then return nil, TEXT.dayWrong:format(TEXT.months[m], y, last) end
+    return y, m, d
+end
+
 -- View -----------------------------------------------------------------------------------------
 
 local function status(text)
     ui:text('#status', text or '')
+end
+
+-- Next to the current year: the date in words once it is complete, so day and month cannot be mixed up.
+local function dateNote()
+    local y, m, d = dateIn(form.values)
+    local text = ''
+    if y and y < Config.currentYear then
+        text = TEXT.bornOn:format(d, TEXT.months[m], y, Config.currentYear - y)
+    elseif form.yearMin and form.yearMax then
+        text = TEXT.bornBetween:format(form.yearMin, form.yearMax)
+    end
+    ui:text('#born', text)
 end
 
 -- The panel under the cards: the role under the mouse, else the chosen one, else what to do.
@@ -128,9 +153,14 @@ local function submit()
             sound('press')
             return finish(values)
         end
-        for _, name in ipairs(INPUTS) do values[name] = f.values[name] end
-        -- 1 / 2 / 2050, 01.02.2050 and 01-02-2050 are all fine.
-        values.birthdate = values.birthdate:gsub('%s', ''):gsub('[%.%-]', '/')
+        local y, m, d = dateIn(f.values)
+        if not y then
+            f.checking = false
+            sound('hover')
+            return status(m)
+        end
+        values.firstname, values.lastname = f.values.firstname, f.values.lastname
+        values.birthdate = ('%04d-%02d-%02d'):format(y, m, d)
         f.candidate, f.round = values, (f.round or 0) + 1
         status(TEXT.checking)
         local round = f.round
@@ -143,10 +173,17 @@ local function submit()
     end)
 end
 
-local function nextInput(step)
-    if not form or not form.owner then return end
-    form.input = (form.input - 1 + step) % #INPUTS + 1
-    ui:focusElement('#in' .. form.input)
+-- Tab: the interface engine moves to the next box by itself, just before or after we hear of the key.
+-- Moving again would skip a box, so we only step in when nothing moved.
+local function tab(step)
+    local f = form
+    if not f or not f.owner or GetGameTimer() - (f.movedAt or -1000) < 150 then return end
+    local from = f.input
+    SetTimeout(150, function()
+        if form ~= f or f.input ~= from then return end
+        f.input = (from - 1 + step) % #INPUTS + 1
+        ui:focusElement('#in' .. f.input)
+    end)
 end
 
 local function focusLost()
@@ -181,6 +218,7 @@ local function create()
     ui:text('#role-label', TEXT.role:upper())
     ui:text('#role-note', TEXT.permanent)
     ui:text('#hint', TEXT.hover)
+    ui:text('#now', TEXT.now:format(Config.currentYear))
     ui:text('#kit-label', TEXT.startsWith:upper())
     ui:text('#chosen', TEXT.chosen:upper())
 
@@ -203,12 +241,19 @@ local function create()
     ui:on('change', 'input', function(e)
         local index = tonumber(tostring(e.id or ''):match('^in(%d)$'))
         if form and form.owner and index and INPUTS[index] and e.value ~= nil then
-            form.values[INPUTS[index]] = tostring(e.value):sub(1, 128)
+            local name, value = INPUTS[index], tostring(e.value):sub(1, 128)
+            if DIGITS[name] then
+                local clean = value:gsub('%D', ''):sub(1, DIGITS[name])
+                if clean ~= value then ui:value('#in' .. index, clean) end
+                value = clean
+            end
+            form.values[name] = value
+            if DIGITS[name] then dateNote() end
         end
     end)
     ui:on('focus', 'input', function(e)
         local index = tonumber(tostring(e.id or ''):match('^in(%d)$'))
-        if form and index then form.input = index end
+        if form and index and form.input ~= index then form.input, form.movedAt = index, GetGameTimer() end
     end)
     ui:on('click', '#submit', function() submit() end)
     ui:on('click', '#cancel', function() cancel() end)
@@ -217,7 +262,7 @@ local function create()
         local key = tostring(e.key or '')
         if key == 'escape' then cancel()
         elseif key == 'enter' or key == 'numpadenter' then submit()
-        elseif key == 'tab' then nextInput(e.shift_key and -1 or 1) end
+        elseif key == 'tab' then tab(e.shift_key and -1 or 1) end
     end)
     ui:onEvent('focus', function(name, info)
         if name == 'blur' and type(info) == 'table' and info.reason == 'taken' then focusLost() end
@@ -236,7 +281,8 @@ local function open(options)
     serial = serial + 1
     local f = {
         token = serial, owner = options.owner, openedAt = GetGameTimer(), input = 1,
-        values = { firstname = '', lastname = '', birthdate = '' },
+        yearMin = options.yearMin, yearMax = options.yearMax,
+        values = { firstname = '', lastname = '', day = '', month = '', year = '' },
     }
     form = f
     for i = 1, #Config.roles do ui:class('#card' .. i, 'on', false) end
@@ -248,15 +294,23 @@ local function open(options)
     local markup = {}
     if f.owner then
         local nameMax = math.tointeger(tonumber(options.nameMax)) or 24
-        for i, name in ipairs(INPUTS) do
-            local date = name == 'birthdate'
-            markup[i] = ('<div class="field"><div class="label">%s</div><input type="text" id="in%d" maxlength="%d" value=""/>'
-                .. '<div class="note">%s</div></div>')
-                :format(esc((cut(options[name], 64) or name):upper()), i, date and 14 or nameMax, date and esc(TEXT.dateHint) or '')
+        for i = 1, 2 do
+            markup[i] = ('<div class="field"><div class="label">%s</div><input type="text" id="in%d" maxlength="%d" value=""/></div>')
+                :format(esc((cut(options[INPUTS[i]], 64) or INPUTS[i]):upper()), i, nameMax)
         end
+        local boxes = {}
+        for i = 3, 5 do
+            local name = INPUTS[i]
+            boxes[#boxes + 1] = ('<div class="part %s"><input type="text" id="in%d" maxlength="%d" value=""/><div class="note">%s</div></div>')
+                :format(name, i, DIGITS[name], esc(TEXT[name]:upper()))
+        end
+        markup[3] = ('<div class="field"><div class="label">%s</div><div class="date">%s</div></div>')
+            :format(esc((cut(options.birthdate, 64) or 'Date of birth'):upper()), table.concat(boxes, '<div class="slash">/</div>'))
     end
     ui:rml('#identity', table.concat(markup))
     ui:class('#identity', 'on', f.owner ~= nil)
+    ui:class('#dates', 'on', f.owner ~= nil)
+    if f.owner then dateNote() end
     detail()
     ui:show()
     local focused, refused = ui:focus({ keyboard = true, cursor = true })

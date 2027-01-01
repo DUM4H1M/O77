@@ -65,7 +65,17 @@ Config.text = {
     permanent = 'Your role is permanent, so choose with care.',
     startsWith = 'Starts with',
     chosen = 'Chosen',
-    dateHint = 'DD / MM / YYYY',
+    day = 'Day',
+    month = 'Month',
+    year = 'Year',
+    now = 'It is currently the year %d.',
+    bornBetween = 'Your character is born between %d and %d.',
+    bornOn = 'Born on %d %s %d, %d years old.',
+    dateMissing = 'Fill in the day, the month and the year of birth.',
+    monthWrong = 'The month goes from 1 to 12.',
+    dayWrong = '%s %d has only %d days.',
+    months = { 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September',
+        'October', 'November', 'December' },
     missing = 'Choose a role first.',
     checking = 'Checking...',
     tryAgain = 'That did not work. Please try again.',
@@ -81,6 +91,9 @@ Config.text = {
     yourRole = 'You are a %s. Only a moderator can reset a role.',
     wasReset = 'A moderator reset your role. You can choose again.',
 }
+
+-- The year the game takes place in, shown next to the date of birth.
+Config.currentYear = 2077
 
 -- Menu sounds of the game. false = silent.
 Config.sounds = { hover = 'ui_menu_hover', press = 'ui_menu_onpress' }

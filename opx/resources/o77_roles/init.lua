@@ -12,6 +12,11 @@ end
 
 local function label(field) return type(field) == 'table' and field.label or nil end
 
+-- The year of a limit such as '1987-01-01'.
+local function yearOf(field, limit)
+    return type(field) == 'table' and tonumber(tostring(field[limit]):match('^(%d%d%d%d)%-')) or nil
+end
+
 -- Without our form the standard one still creates the character; the role is then asked for in the world.
 local function plainForm(options, why)
     print(('[o77_roles] role form not available (%s): standard form used'):format(tostring(why)))
@@ -32,6 +37,7 @@ function Form.open(options)
         submitLabel = options.submitLabel, cancelLabel = options.cancelLabel,
         firstname = label(fields[1]), lastname = label(fields[2]), birthdate = label(fields[3]),
         nameMax = type(fields[1]) == 'table' and fields[1].max or nil,
+        yearMin = yearOf(fields[3], 'min'), yearMax = yearOf(fields[3], 'max'),
     })
     if not token then return plainForm(options, why) end
     active = token

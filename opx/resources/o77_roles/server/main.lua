@@ -38,9 +38,18 @@ local function save(src) pcall(Open77.exports.call, 'opx_core', 'SaveCharacter',
 
 local function roleOf(src) return Config.roleOf((core('GetMetadata', src, 'role'))) end
 
+-- "90 x Rifle ammo", with the name the inventory shows.
+local function itemText(row)
+    local def = inventory('GetItemDefinition', row.item)
+    local name = type(def) == 'table' and def.label or nil
+    if type(name) == 'table' then name = name.en end
+    if type(name) ~= 'string' then name = row.item end
+    return (row.count or 1) > 1 and ('%d x %s'):format(row.count, name) or name
+end
+
 -- Starting items ------------------------------------------------------------------------------------
 
--- Hands out what the character has not had yet. Runs again at every spawn until the kit is complete.
+-- Hands out what the character has not had yet. Runs again at every spawn, and at /role, until the kit is complete.
 -- Each item is marked as soon as it is given, so nothing is ever given twice. Coroutine only.
 local function giveKit(src)
     local role, citizenId = roleOf(src), citizenOf(src)
@@ -51,34 +60,36 @@ local function giveKit(src)
     if type(kit.given) ~= 'table' then kit.given = {} end
 
     giving[src] = true
-    local failed = false
+    local received, full, failed = {}, {}, {}
     for _, row in ipairs(role.kit or {}) do
         if not kit.given[row.item] then
             local ok, why
             for _ = 1, 30 do -- the pockets may still be loading
                 if citizenOf(src) ~= citizenId then giving[src] = nil return end
                 ok, why = inventory('AddItem', src, row.item, row.count or 1)
-                if ok == true or why ~= 'not_loaded' then break end
-                Wait(500)
+                if ok == true or why == 'too_heavy' or why == 'no_slot' or why == 'max_stack' then break end
+                Wait(500) -- anything else may pass: try again
             end
             if ok == true then
                 kit.given[row.item] = true
+                received[#received + 1] = itemText(row)
                 core('SetMetadata', src, 'roleKit', kit)
             else
-                failed = true
+                local list = (why == 'too_heavy' or why == 'no_slot' or why == 'max_stack') and full or failed
+                list[#list + 1] = itemText(row)
                 log('starting item %s not given to %s: %s', row.item, citizenId, tostring(why))
             end
         end
     end
     giving[src] = nil
-    if not failed then
+    if #full == 0 and #failed == 0 then
         kit.done = true
         core('SetMetadata', src, 'roleKit', kit)
         log('%s starting items given to %s', role.id, citizenId)
-        notify(src, TEXT.kit:format(role.name), 'success')
-    else
-        notify(src, TEXT.kitFailed, 'warning')
     end
+    if #received > 0 then notify(src, TEXT.kit:format(table.concat(received, ', ')), 'success') end
+    if #full > 0 then notify(src, TEXT.kitFull:format(table.concat(full, ', ')), 'warning') end
+    if #failed > 0 then notify(src, TEXT.kitFailed:format(table.concat(failed, ', ')), 'error') end
     save(src)
 end
 
@@ -158,7 +169,11 @@ RegisterCommand(Config.command, function(source)
     local src = playerId(source)
     if not src then return end
     local role = roleOf(src)
-    if role then return notify(src, TEXT.yourRole:format(role.name), 'info') end
+    if role then
+        notify(src, TEXT.yourRole:format(role.name), 'info')
+        CreateThread(function() giveKit(src) end) -- what did not fit before
+        return
+    end
     if mayChoose(src) then TriggerClientEvent('o77_roles:ask', src) end
 end, false)
 

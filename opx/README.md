@@ -42,5 +42,6 @@ body, then the clothes, then the city with the starting items of the role.
 - Staff can let a player choose again with `/resetrole <player id|me> [reason]` or from the player's page in the
   staff menu (F10). It needs the right `command.resetrole`. The server log keeps who did it and the old role.
   Money, belongings and looks stay, and the new role brings its own starting items.
+- A message names each starting item that arrived, and each that did not and why. `/role` tries the missing ones again.
 - The role's own items (toolkit, camera, cyberdeck and so on) have no effect yet.
 - Other resources can read the role with `exports.o77_roles:GetRole(playerId)` on the server.

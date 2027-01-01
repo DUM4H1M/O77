@@ -1,0 +1,56 @@
+[
+  {
+    "file": "opx_core/config.lua",
+    "why": "A local test server has no verified accounts, and OPX//77 then finds no characters for anyone. Must be false on a public server.",
+    "find": "Config.identifierFallback = false",
+    "replace": "Config.identifierFallback = true"
+  },
+  {
+    "file": "opx_character/config.lua",
+    "why": "Create characters at Kabuki Market, where this server has placed players before, not in Dogtown.",
+    "find": "    spot = { x = -1600.14, y = -2340.76, z = 43.25, heading = 139.65 },",
+    "replace": "    spot = { x = -1191.30, y = 2006.88, z = 7.82, heading = 0.0 },"
+  },
+  {
+    "file": "opx_character/config.lua",
+    "why": "New characters start at Kabuki Market, not in Dogtown.",
+    "find": "Config.defaultSpawn = { x = -1600.137451, y = -2340.758057, z = 43.250328, heading = 139.650009 }",
+    "replace": "Config.defaultSpawn = { x = -1191.30, y = 2006.88, z = 7.82, heading = 0.0 }"
+  },
+  {
+    "file": "opx_character/server/placement.lua",
+    "why": "The creator swaps the body as it opens. Doing that before the respawn has finished kills the character, so wait for it first.",
+    "find": "function Char.beginCreation(src, s, data)\n",
+    "replace": "local function settleBody(src, s)\n    local deadline = Char.now() + 15000\n    while Char.still(src, s) and Char.now() < deadline do\n        local life = Open77.players.getLifeState(src)\n        if life and life.phase == 'alive' then break end\n        Wait(250)\n    end\n    Wait(3000)\nend\n\nfunction Char.beginCreation(src, s, data)\n"
+  },
+  {
+    "file": "opx_character/server/placement.lua",
+    "why": "Use the wait above after placing a new character.",
+    "find": "    placeOrRelease(src, s, Config.creation.spot, bucket, 1.0, 'creation spot')\n    if not Char.still(src, s) then return end\n\n    s.creating",
+    "replace": "    placeOrRelease(src, s, Config.creation.spot, bucket, 1.0, 'creation spot')\n    settleBody(src, s)\n    if not Char.still(src, s) then return end\n\n    s.creating"
+  },
+  {
+    "file": "opx_character/server/placement.lua",
+    "why": "If the character dies in the creator, say why in the log and bring it back before the creator opens again.",
+    "find": "        Char.send(src, 'creatorAgain')\n        Wait(1000)\n",
+    "replace": "        Char.send(src, 'creatorAgain')\n        Wait(1000)\n        local life = Char.still(src, s) and Open77.players.getLifeState(src)\n        if life and life.phase ~= 'alive' then\n            Char.log('warn', 'creator of %d closed while %s (cause %s, weapon %s); placing again', src,\n                tostring(life.phase), tostring(life.cause), tostring(life.weapon))\n            placeOrRelease(src, s, Config.creation.spot,\n                Config.creation.privateBucket and Char.privateBucket(src) or Config.buckets.world, 1.0, 'creation retry')\n            settleBody(src, s)\n        end\n"
+  },
+  {
+    "file": "opx_creator/server/main.lua",
+    "why": "clearPreview is used before it is declared, so a closing creator stopped with a script error and the player was left stuck.",
+    "find": "local function closeSession(player, reason, tellClient, detail)",
+    "replace": "local clearPreview\nlocal function closeSession(player, reason, tellClient, detail)"
+  },
+  {
+    "file": "opx_creator/server/main.lua",
+    "why": "Second half of the clearPreview fix.",
+    "find": "\nlocal function clearPreview(player, session)",
+    "replace": "\nfunction clearPreview(player, session)"
+  },
+  {
+    "file": "opx_skin/client/main.lua",
+    "why": "Sorting a long clothing list in one go exceeds the script limit of the game, and the creator then hides every clothing choice. Sort in small parts.",
+    "find": "\tfor _, item in ipairs(items) do item.sort = item.label:lower() end\n\ttable.sort(items, function(a, b)\n\t\tif a.sort ~= b.sort then return a.sort < b.sort end\n\t\treturn a.record < b.record\n\tend)\n",
+    "replace": "\t-- Short runs are sorted by the built-in sort, then merged with a pause every few thousand steps.\n\tlocal byKey, runs, steps = {}, {}, 0\n\tlocal function pace()\n\t\tsteps = steps + 1\n\t\tif steps % 2000 == 0 then Wait(0) end\n\tend\n\tWait(0)\n\tfor i, item in ipairs(items) do\n\t\tlocal sortKey = item.label:lower() .. '\\0' .. item.record\n\t\tbyKey[sortKey] = item\n\t\tif (i - 1) % 200 == 0 then runs[#runs + 1] = {} end\n\t\tlocal run = runs[#runs]\n\t\trun[#run + 1] = sortKey\n\t\tpace()\n\tend\n\tfor _, run in ipairs(runs) do\n\t\ttable.sort(run)\n\t\tWait(0)\n\tend\n\twhile #runs > 1 do\n\t\tlocal merged = {}\n\t\tfor i = 1, #runs, 2 do\n\t\t\tlocal a, b = runs[i], runs[i + 1] or {}\n\t\t\tlocal out, x, y = {}, 1, 1\n\t\t\twhile a[x] or b[y] do\n\t\t\t\tif not b[y] or (a[x] and a[x] <= b[y]) then\n\t\t\t\t\tout[#out + 1], x = a[x], x + 1\n\t\t\t\telse\n\t\t\t\t\tout[#out + 1], y = b[y], y + 1\n\t\t\t\tend\n\t\t\t\tpace()\n\t\t\tend\n\t\t\tmerged[#merged + 1] = out\n\t\tend\n\t\truns = merged\n\tend\n\tfor i, sortKey in ipairs(runs[1] or {}) do items[i] = byKey[sortKey] end\n"
+  }
+]

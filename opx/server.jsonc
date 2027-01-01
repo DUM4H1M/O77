@@ -1,0 +1,110 @@
+{
+  // OPX//77 test server: this machine only. opx/setup.ps1 copies this file into the test folder.
+  // No licence key is needed and nobody else can join. It accepts players without checking who
+  // they are, so never use it for a public server.
+  "schemaVersion": 1,
+
+  "identity": {
+    "name": "O77 OPX test (local)",
+    "description": "Local test of OPX//77.",
+    "locale": "en-US",
+    "tags": ["roleplay", "development"],
+    "visibility": "private"
+  },
+
+  "network": {
+    "port": 11828,
+    "publicEndpoint": "127.0.0.1:11828",
+    "maximumPlayers": 8
+  },
+
+  "simulation": {
+    "tickRate": 30,
+    "snapshotRate": 20,
+    "expectedGameBuild": 25000                           // Cyberpunk 2077 patch 2.5
+  },
+
+  "voice": { "enabled": true, "proximityDistance": 15 },
+
+  "masterServer": {
+    "enabled": false,
+    "url": null,
+    "requireConnectTicket": false,
+    "devLocalAuth": true
+  },
+
+  "resources": {
+    "enabled": true,
+    "root": "resources",
+    "autoStart": true,
+    // The list and order from the OPX//77 documentation. Do not add open77_creator, open77_chat,
+    // open77_contextmenu, freeroam or the rp_ resources: they clash with OPX//77.
+    "load": [
+      "open77_prediction",
+      "open77_shell",
+      "open77_pause",
+      "open77_voice",
+      "open-voice",
+      "open77_weapons",
+      "open77_animations",
+      "open77_prevention",
+      "open77_traffic",
+      "open77_pedestrians",
+      "open77_weather",
+      "open77_elevators",
+      "open77_doors",
+      "open77_appearance",
+      "open77_equipment",
+      "open77_wardrobe",
+      "opx_core",
+      "opx_weather",
+      "opx_dialog",
+      "opx_menu",
+      "opx_logs",
+      "opx_admin",
+      "opx_target",
+      "opx_notification",
+      "opx_chat",
+      "opx_hud",
+      "opx_skin",
+      "opx_creator",
+      "opx_inventory",
+      "opx_weapons",
+      "opx_bank",
+      "opx_progress",
+      "opx_society",
+      "opx_medical",
+      "opx_needs",
+      "opx_traumateam",
+      "opx_garage",
+      "opx_dealership",
+      "opx_doors",
+      "opx_shops",
+      "opx_clotheshop",
+      "opx_emotes",
+      "opx_vehiclekeys",
+      "opx_billing",
+      "opx_rental",
+      "opx_character"
+    ],
+    "download": {
+      "enabled": true,
+      "listenUrl": "http://127.0.0.1:11829",
+      "publicBaseUrl": "http://127.0.0.1:11829/",
+      "allowInsecureHttp": true
+    }
+  },
+
+  "accessControl": { "file": "acl.jsonc" },
+
+  "database": {
+    "enabled": true,
+    "connectionStringEnvironmentVariable": "OP77_DATABASE_CONNECTION"
+  },
+
+  // Warden, the web admin panel. Keep it on loopback: it controls the whole server.
+  "warden": { "enabled": true, "listenUrl": "http://127.0.0.1:11830" },
+
+  // New characters are built in the world by opx_creator.
+  "convars": { "open77_appearance_creation": "runtime" }
+}

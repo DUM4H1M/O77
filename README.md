@@ -3,6 +3,10 @@
 A roleplay server for [Open//77](https://open2077.net), the Cyberpunk 2077 multiplayer platform, built
 on the official Open//77 roleplay pack.
 
+> **We are switching to [OPX//77](https://github.com/opx77-framework).** Its unmodified test server lives in
+> [`opx/`](opx/README.md). Everything below describes the older server on the official pack, kept until
+> OPX//77 has been joined successfully.
+
 **Status: first setup.** The local profile starts on the official server 2.51.0+op77.276 (Linux) with
 MariaDB, and money is still there after a restart. It has been joined with the game by one player, so
 test with two before inviting anyone. The pack calls several of its systems experimental.

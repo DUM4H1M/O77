@@ -1,0 +1,51 @@
+<rml>
+<head>
+    <title>Inventory</title>
+    <link type="text/rcss" href="nui://open77/open77.rcss"/>
+    <link type="text/rcss" href="inventory.rcss"/>
+</head>
+<body>
+<div id="screen">
+    <div id="outside"></div>
+    <div id="panel">
+        <div id="head">
+            <div id="title"></div>
+            <div id="load">
+                <div id="weight"></div>
+                <div id="bar"><div id="fill"></div></div>
+                <div id="slots"></div>
+            </div>
+        </div>
+        <div id="tabs"></div>
+        <div id="middle">
+            <div id="left">
+                <div id="empty"></div>
+                <div id="grid"></div>
+            </div>
+            <div id="side">
+                <div id="pick"></div>
+                <div id="item">
+                    <div id="item-top"><div id="item-icon"></div><div id="item-names"><div id="item-name"></div><div id="item-tag"></div></div></div>
+                    <div id="item-text"></div>
+                    <div id="item-facts"></div>
+                    <div id="actions"></div>
+                </div>
+                <div id="ask">
+                    <div id="ask-title"></div>
+                    <div id="ask-body"></div>
+                    <div id="ask-error"></div>
+                    <div id="ask-foot"></div>
+                </div>
+            </div>
+        </div>
+        <div id="foot">
+            <div id="cash-label"></div>
+            <div id="cash"></div>
+            <div class="small" id="give-cash"></div>
+            <div id="hints"></div>
+        </div>
+    </div>
+    <div id="ghost"></div>
+</div>
+</body>
+</rml>

@@ -87,6 +87,9 @@
       "opx_rental",
       // Ours: the roles and the character form. It must start before opx_character, which uses it.
       "o77_roles",
+      // Ours: the inventory screen and the items on the ground, which open77_props draws.
+      "open77_props",
+      "o77_inventory",
       "opx_character"
     ],
     "download": {
